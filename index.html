@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מחשבון צהבת ילודים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7f8;
+      --surface: #ffffff;
+      --surface-soft: #f3f8f9;
+      --text: #17212b;
+      --muted: #667085;
+      --border: #d9e2e7;
+      --primary: #0b6b74;
+      --success: #1f7a3d;
+      --warn: #b86c00;
+      --danger: #c43232;
+      --shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Heebo",Arial,sans-serif;background:linear-gradient(180deg,#f5f8f9 0%,#edf4f5 100%);color:var(--text);line-height:1.5}
+    .wrap{min-height:100dvh;display:grid;place-items:center;padding:18px}
+    .card{width:min(100%,780px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:24px}
+    h1{margin:0 0 6px;font-size:clamp(28px,4vw,40px);line-height:1.05}
+    .sub{margin:0 0 22px;color:var(--muted);font-size:15px}
+    .field{margin-bottom:18px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    label{display:block;font-weight:700;margin-bottom:8px}
+    input{width:100%;padding:14px 15px;border:1px solid var(--border);border-radius:14px;background:#fff;font-size:16px;color:var(--text)}
+    input:focus{outline:2px solid var(--primary);outline-offset:2px}
+    .week-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .week-btn{border:1px solid var(--border);background:#fff;border-radius:14px;padding:12px 10px;min-height:48px;font-size:15px;font-weight:700;cursor:pointer}
+    .week-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .chosen-week{font-size:14px;color:var(--muted);margin-top:8px}
+    .risk-chip{display:flex;align-items:center;gap:10px;padding:15px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface-soft)}
+    .risk-chip input{width:auto;transform:scale(1.15)}
+    .risk-chip span{font-weight:600}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+    button{border:none;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;min-height:46px}
+    .primary{background:var(--primary);color:#fff}
+    .secondary{background:#e9f0f2;color:var(--text)}
+    .ghost{background:#fff;border:1px solid var(--border);color:var(--text)}
+    .result{margin-top:20px;padding:18px;border-radius:18px;background:#fcfdfd;border:1px solid var(--border);display:none}
+    .result.show{display:block}
+    .status{display:inline-block;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:800;margin-bottom:10px}
+    .ok{background:#e8f6eb;color:var(--success)}
+    .near{background:#fff2df;color:var(--warn)}
+    .high{background:#fdeaea;color:var(--danger)}
+    .big{font-size:28px;font-weight:800;margin:4px 0 10px}
+    .result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+    .result-box{padding:12px;border-radius:14px;background:#f7fafb;border:1px solid var(--border)}
+    .result-box small{display:block;color:var(--muted);margin-bottom:4px}
+    .share-note{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+    @media (max-width: 760px){
+      .grid,.result-grid,.week-grid{grid-template-columns:1fr}
+      .card{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <h1>מחשבון צהבת ילודים</h1>
+      <p class="sub">להזנת גיל, שבוע לידה, גורמי סיכון ובילירובין לצורך חישוב סף פוטותרפיה.</p>
+
+      <div class="field">
+        <label for="age">גיל בשעות</label>
+        <input id="age" type="number" min="0" max="168" step="1" placeholder="למשל 42" />
+      </div>
+
+      <div class="field">
+        <label>שבוע לידה</label>
+        <div class="week-grid" id="weekGrid">
+          <button class="week-btn" type="button" data-week="35">35 שבועות</button>
+          <button class="week-btn" type="button" data-week="36">36 שבועות</button>
+          <button class="week-btn" type="button" data-week="37">37 שבועות</button>
+          <button class="week-btn" type="button" data-week="38">38 שבועות</button>
+          <button class="week-btn" type="button" data-week="39">39 שבועות</button>
+          <button class="week-btn" type="button" data-week="40">40+ שבועות</button>
+        </div>
+        <div class="chosen-week" id="chosenWeek">לא נבחר שבוע לידה</div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="bilirubin">בילירובין נמדד (mg/dL)</label>
+          <input id="bilirubin" type="number" min="0" max="40" step="0.1" placeholder="למשל 11.8" />
+        </div>
+        <div class="field">
+          <label>גורמי סיכון</label>
+          <label class="risk-chip">
+            <input id="risk" type="checkbox" />
+            <span>יש גורמי סיכון: חסר G6PD / קומבס חיובי</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="calculate()">חשב סף</button>
+        <button class="secondary" onclick="fillDemo()" type="button">טען דוגמה</button>
+        <button class="ghost" onclick="resetForm()" type="button">איפוס</button>
+      </div>
+
+      <div id="result" class="result" aria-live="polite"></div>
+
+      <div class="share-note">קובץ HTML יחיד, מתאים להעלאה ל-GitHub Pages ולהפצה לרופאים.</div>
+    </main>
+  </div>
+
+  <script>
+    const curves = {
+      term_no_risk: [[0,5.0],[12,7.6],[24,10.2],[36,12.8],[48,14.8],[60,15.8],[72,17.0],[84,17.5],[96,18.0],[108,18.2],[120,18.5],[132,18.7],[144,19.0],[156,19.0],[168,19.0]],
+      term_with_risk: [[0,5.0],[12,7.4],[24,9.2],[36,10.6],[48,12.0],[60,13.0],[72,14.3],[84,14.7],[96,15.8],[108,16.3],[120,16.8],[132,17.3],[144,17.7],[156,18.0],[168,18.0]],
+      preterm_no_risk: [[0,5.0],[12,7.0],[24,9.2],[36,10.8],[48,12.4],[60,13.3],[72,14.3],[84,15.2],[96,15.8],[108,16.2],[120,16.7],[132,17.3],[144,17.6],[156,18.0],[168,18.0]],
+      preterm_with_risk: [[0,5.0],[12,5.8],[24,7.0],[36,8.7],[48,10.0],[60,10.8],[72,12.2],[84,13.1],[96,14.2],[108,14.8],[120,15.0],[132,15.0],[144,15.0],[156,15.0],[168,15.0]]
+    };
+
+    let selectedWeek = '';
+
+    function bindWeekButtons() {
+      document.querySelectorAll('.week-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedWeek = btn.dataset.week;
+          document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('ac
